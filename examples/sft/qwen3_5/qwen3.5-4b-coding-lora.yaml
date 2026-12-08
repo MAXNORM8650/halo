@@ -1,0 +1,55 @@
+# Qwen3.5-4B — coding SFT (LoRA) on the v2 distilled coding corpus from loopedqwen
+# (1,909 rows: 1,409 code + 300 agent tool-use + 200 logic/math Qwen3.8 traces,
+# converted to Halo messages; kept under the halo-training-for-loop datasets folder).
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True torchrun --nproc_per_node=2 scripts/training/sft.py <this config>
+
+# --- Model ---
+model_name_or_path: Qwen/Qwen3.5-4B
+
+# --- Dataset ---
+dataset: /media/mbzuaiser/SSD1/Komal/Documents/llms/halo-scratch/datasets/halo-training-for-loop/loopedqwen-v2/sft_messages.jsonl
+test_size: 0.02
+assistant_message_template: "<|im_start|>assistant\n"
+
+# --- LoRA (base frozen) ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+gradient_accumulation_steps: 8
+num_train_epochs: 1.0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 32
+
+# --- Packing / sequence ---
+max_length: 1024
+packing: true
+
+# --- Output ---
+output_dir: checkpoints/sft-qwen3.5-4b-coding-lora
+eval_strategy: steps
+eval_steps: 100
+save_steps: 100
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 10
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 0

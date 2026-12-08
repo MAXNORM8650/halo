@@ -1,0 +1,56 @@
+# Qwen3.5-4B loop 6-9x2 (36 layers, baked by bin/make_looped.py) — coding SFT (LoRA) — all loop-SFT corpora
+# <= 4096 tokens: 8,507 rows, 11.5M tokens (halo-qwen-loop/bin/build_sft_mix.py, manifest beside the data).
+# Loop program chosen by halo-qwen-loop/bin/search_program.py (lowest coding NTP loss of 72 full-repeat programs).
+# Launch: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True torchrun --nproc_per_node=2 scripts/training/sft.py <this config>
+# On another machine, point model_name_or_path / dataset at the uploaded copies.
+
+# --- Model ---
+model_name_or_path: /media/mbzuaiser/SSD1/Komal/Documents/llms/halo-qwen-loop/models/qwen35-4b-loop6-9x2
+
+# --- Dataset ---
+dataset: /media/mbzuaiser/SSD1/Komal/Documents/llms/halo-qwen-loop/data/sft-mix/all_4k.jsonl
+test_size: 0.02
+assistant_message_template: "<|im_start|>assistant\n"
+
+# --- LoRA (base frozen) ---
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+- q_proj
+- k_proj
+- v_proj
+- o_proj
+- gate_proj
+- up_proj
+- down_proj
+
+# --- Training ---
+per_device_train_batch_size: 2
+per_device_eval_batch_size: 2
+gradient_accumulation_steps: 8
+num_train_epochs: 1.0
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 2.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 32
+
+# --- Packing / sequence ---
+max_length: 4096
+packing: true
+
+# --- Output ---
+output_dir: checkpoints/qwen3.5-4b-loop6-9x2-all-4k-lora
+eval_strategy: steps
+eval_steps: 100
+save_steps: 100
+save_total_limit: 2
+save_only_model: true
+
+# --- Logging ---
+logging_steps: 10
+report_to: none
+
+# --- Data ---
+dataloader_num_workers: 0
