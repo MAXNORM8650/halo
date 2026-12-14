@@ -1,0 +1,45 @@
+{
+ "budget": 150000000.0,
+ "max_len": 32768,
+ "seed": 0,
+ "sources": {
+  "codex": {
+   "share": 0.3,
+   "rows": 6551,
+   "tokens": 45003069,
+   "eligible_rows": 150000
+  },
+  "hunter": {
+   "share": 0.25,
+   "rows": 5825,
+   "tokens": 37509575,
+   "eligible_rows": 158305
+  },
+  "ocr2": {
+   "share": 0.2,
+   "rows": 3234,
+   "tokens": 30009761,
+   "eligible_rows": 65061
+  },
+  "ot3": {
+   "share": 0.1,
+   "rows": 993,
+   "tokens": 15004164,
+   "eligible_rows": 9094
+  },
+  "meromorphic": {
+   "share": 0.1,
+   "rows": 2732,
+   "tokens": 15009860,
+   "eligible_rows": 15412
+  },
+  "manifesto": {
+   "share": 0.05,
+   "rows": 3891,
+   "tokens": 7502266,
+   "eligible_rows": 10130
+  }
+ },
+ "rows": 23226,
+ "tokens": 150038695
+}

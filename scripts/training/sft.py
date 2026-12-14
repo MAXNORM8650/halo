@@ -445,6 +445,71 @@ def main():
 
     peft_config = configure_adapter_training(args, model, model_config, "CAUSAL_LM")
     apply_vision_options(args, model, model_config, processing_class, is_vlm=is_vlm)
+    fixed_menu_active = args.loop_menu > 0 and not args.loop_implant
+    implant_callback = None
+    if args.loop_menu > 0 or args.loop_implant:
+        from submodules.loop_implant import (  # noqa: PLC0415
+            ImplantCheckpointCallback,
+            Looper,
+            attach_implant,
+            install_loop,
+            install_router,
+        )
+
+        try:
+            hidden_size = getattr(model.config.get_text_config(), "hidden_size", None)
+        except AttributeError:
+            hidden_size = None
+        if hidden_size is None:
+            hidden_size = model.config.hidden_size
+        if fixed_menu_active:
+            install_loop(model, args.loop_menu)
+        if args.loop_implant:
+            implant = attach_implant(model, hidden_size=hidden_size)
+            looper = Looper(model, 1)
+            install_router(model, looper, implant)
+            implant_callback = ImplantCheckpointCallback(implant)
+    if args.loop_ralston:
+        if args.loop_menu > 0 or args.loop_implant:
+            raise ValueError("loop_ralston replaces the damped loop; leave loop_menu at 0 and loop_implant off")
+        from submodules.ralston_loop import install_ralston  # noqa: PLC0415
+
+        if args.loop_ralston_alpha and model_config.use_peft:
+            from submodules.ralston_loop import SCALE_MODULE  # noqa: PLC0415
+
+            if SCALE_MODULE not in (model_config.lora_modules_to_save or []):
+                raise ValueError(
+                    f"loop_ralston_alpha under LoRA needs '{SCALE_MODULE}' in lora_modules_to_save, or PEFT freezes "
+                    "the alphas and leaves them out of the adapter"
+                )
+        looped = install_ralston(model, args.loop_ralston, trainable_alpha=args.loop_ralston_alpha)
+        logger.info(
+            f"Ralston loop (g=1) on decoder layers {looped}"
+            + (" with trainable per-channel alphas" if args.loop_ralston_alpha else "")
+        )
+    if args.loop_order:
+        if args.loop_menu > 0 or args.loop_implant:
+            raise ValueError("loop_order replaces the damped loop; leave loop_menu at 0 and loop_implant off")
+        from submodules.order_loop import (  # noqa: PLC0415
+            SCALE_MODULE as ORDER_SCALE,
+            install_order_loop,
+            ralston_warm_alphas,
+        )
+
+        if model_config.use_peft and ORDER_SCALE not in (model_config.lora_modules_to_save or []):
+            raise ValueError(
+                f"loop_order under LoRA needs '{ORDER_SCALE}' in lora_modules_to_save, or PEFT freezes the stage "
+                "scales and leaves them out of the adapter"
+            )
+        warm = ralston_warm_alphas(model_config.model_name_or_path) if args.loop_order_warm_alphas else None
+        looped, warmed = install_order_loop(
+            model, args.loop_order, tokenizer, alpha_init=args.loop_order_alpha_init, warm_alphas=warm
+        )
+        logger.info(
+            f"Order-matched loop (effort low/medium/high -> Euler/Ralston/SSPRK3, g=1) on decoder layers {looped}, "
+            f"per-channel stage scales init {args.loop_order_alpha_init}"
+            + (f", stages 0-1 warm-started from the Ralston alphas on layers {warmed}" if warm is not None else "")
+        )
     log_model_info(model, tokenizer)
     if args.tree_packing:
         install_tree_attention(model, args.tree_full_attention)
@@ -512,6 +577,8 @@ def main():
         packed_rows=_packs_rows(sft_config, metadata),
         multimodal_rows=is_vlm,
     )
+    if implant_callback is not None:
+        callbacks.append(implant_callback)
     if token_run:
         callbacks.append(TokenMixCheckpointCallback(token_mix.fingerprint()))
     if args.gates_mtp_acceptance:

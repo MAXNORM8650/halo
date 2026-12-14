@@ -1,42 +1,53 @@
 # Submission
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
-
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: ft-hf
+- Model: nvidia/Nemotron-Cascade-8B-Intermediate-ckpts (the Nemotron-Cascade-8B-CodeRL checkpoint)
+- Category (optimization tracks): none
+- Reference row (optimization tracks): none
+- Best-use tracks: none
+- Team lead: @MAXNORM8650
+- Branch of the public fork that holds the final code: cascade-loop
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+We post-train an 8B coding model so that 23 of its 36 decoder layers run twice per token on shared weights, to test
+whether extra computation can stand in for extra parameters. The two passes are combined with Ralston's second-order
+Runge-Kutta rule and trainable per-channel scales. Halo's SFT trainer gains two options, `loop_ralston` and
+`loop_ralston_alpha` (`halo/configs/loop.py`, `scripts/training/sft.py`, `submodules/ralston_loop.py`). We train LoRA and
+the scales on 150M tokens of public coding traces, merge them, and serve the model with a vLLM plugin
+(`competition/cascade-loop/plugin`). The code also holds an untested-at-benchmark variant that picks 1 to 3 passes by
+reasoning effort (`submodules/order_loop.py`); it is not part of the result.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+@@RESULTS@@
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+bash competition/cascade-loop/eval.sh loop 0
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+Run it on the host from the root of the checkout: it starts the public Halo and vLLM images with Docker. `eval.sh base`
+scores the base model the same way, and leaving out the last argument runs seeds 0, 1 and 2. It uses 8 GPUs by default;
+we measured on RTX PRO 6000. `train.sh` in the same folder repeats the training.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+- Base model: [Nemotron-Cascade-8B-CodeRL](https://huggingface.co/nvidia/Nemotron-Cascade-8B-Intermediate-ckpts)
+- Eval: [open-r1/codeforces](https://huggingface.co/datasets/open-r1/codeforces)
+- Training data: [OpenCodeReasoning-2](https://huggingface.co/datasets/nvidia/OpenCodeReasoning-2),
+  [CodeX-2M-Thinking](https://huggingface.co/datasets/Modotte/CodeX-2M-Thinking),
+  [Hunter-Alpha-Programming](https://huggingface.co/datasets/ianncity/Hunter-Alpha-Programming-160000x),
+  [OpenThoughts3](https://huggingface.co/datasets/open-thoughts/OpenThoughts3-1.2M),
+  [Qwen3.8-27B-Distillation-40K](https://huggingface.co/datasets/meromorphic/Qwen3.8-27B-Distillation-40K)
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+No control was trained with the same data and no loop, so a difference from the base cannot be credited to the loop
+alone. The model does 59 layer passes per token instead of 36. Only competitive programming was evaluated.
 
 ## Acknowledgment
 

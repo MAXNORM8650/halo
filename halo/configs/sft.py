@@ -13,6 +13,7 @@ from halo.config_validation import (
     require_finite,
     require_text,
 )
+from halo.configs.loop import RalstonLoopArguments
 from halo.configs.script_arguments import (
     CommonScriptArguments,
     CrossDocumentLinearAttentionArguments,
@@ -23,6 +24,31 @@ from halo.data.conversation import TEMPLATE_COLUMN_KNOBS
 from halo.data.sources.token_mix import TokenSource
 from halo.models.attention.tree_plan import FullAttentionForm
 from halo.models.mtp.spec import MtpHeadRequest, MtpLossType, MtpObjective, MtpScope
+
+
+@dataclass
+class LoopMenuArguments(ValidatedConfig):
+    loop_menu: int = field(
+        default=0,
+        metadata={
+            "help": "Fixed menu for the looped forward (0 = stock; m = layers 14–17, N = m+1 visits). "
+            "Rejected when loop_implant is on — routing-based sampling replaces this."
+        },
+    )
+    loop_implant: bool = field(
+        default=False,
+        metadata={
+            "help": "Attach the implant head (mean of hidden_states at layer 16, LayerNorm, Linear(2560→20)). "
+            "Each micro-batch samples one menu 0-19 from it; no SFT loss trains the head itself."
+        },
+    )
+
+    def _validate_fields(self) -> None:
+        if not 0 <= self.loop_menu <= 19:
+            raise ValueError(f"loop_menu must be one of 0..19; got {self.loop_menu}")
+        if self.loop_implant and self.loop_menu > 0:
+            raise ValueError("loop_implant routes from the implant head; the fixed loop_menu cannot be set with it")
+        super()._validate_fields()
 
 
 @dataclass
@@ -316,6 +342,8 @@ _TOKEN_RUN_INERT_FIELDS = (
 
 @dataclass
 class SFTScriptArguments(
+    RalstonLoopArguments,
+    LoopMenuArguments,
     TokenSourceArguments,
     MtpArguments,
     _TreePackingArguments,
