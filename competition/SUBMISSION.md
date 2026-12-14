@@ -2,7 +2,7 @@
 
 ## Track
 
-- Track: ft-hf
+- Track: ft-nemotron
 - Model: nvidia/Nemotron-Cascade-8B-Intermediate-ckpts (the Nemotron-Cascade-8B-CodeRL checkpoint)
 - Category (optimization tracks): none
 - Reference row (optimization tracks): none
