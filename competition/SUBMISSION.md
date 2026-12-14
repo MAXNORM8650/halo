@@ -42,7 +42,10 @@ we measured on RTX PRO 6000. `train.sh` in the same folder repeats the training.
   [CodeX-2M-Thinking](https://huggingface.co/datasets/Modotte/CodeX-2M-Thinking),
   [Hunter-Alpha-Programming](https://huggingface.co/datasets/ianncity/Hunter-Alpha-Programming-160000x),
   [OpenThoughts3](https://huggingface.co/datasets/open-thoughts/OpenThoughts3-1.2M),
-  [Qwen3.8-27B-Distillation-40K](https://huggingface.co/datasets/meromorphic/Qwen3.8-27B-Distillation-40K)
+  [Qwen3.8-27B-Distillation-40K](https://huggingface.co/datasets/meromorphic/Qwen3.8-27B-Distillation-40K),
+  [Qwen3.8-27B-multi-turn-agent-sft](https://huggingface.co/datasets/ukisai/Qwen3.8-27B-multi-turn-agent-sft), and
+  tasks and data scripts from [loopedqwen](https://github.com/jasontitus/loopedqwen) by Jason Titus (MIT). The
+  dataset card lists the smaller sources with row counts and licenses; one of them (95 rows) states no license.
 
 ## Limits
 
