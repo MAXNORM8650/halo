@@ -76,10 +76,10 @@ result:
   metric: "Codeforces problems solved, open-r1/codeforces verifiable test split (203 gradable problems)"        # what you measured, for example "tokens per second per GPU" or "task success"
   unit: "percent"
   baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
+  value: 0.0       # the same WITH it
+  repeats: 1     # how many times you measured each side. At least 3.
   seed: null
-  conditions: "Halo eval_code_contests.py, harness protocol, medium effort, 1 sample, up to 16 turns, 32,768-token context, 28,672 new tokens per reply, vLLM 0.32.0; same settings for both models"    # anything else that fixes the measurement: batch size, context length, sampling settings
+  conditions: "Halo eval_code_contests.py, harness protocol, medium effort, 1 sample, up to 16 turns, 32,768-token context, 28,672 new tokens per reply, vLLM 0.32.0; same settings for both models. The value was measured with the stock hermes tool parser, before eval.sh got plugin/hermes_string_args.py"    # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
@@ -182,7 +182,7 @@ writeup: "https://huggingface.co/spaces/ItsMaxNorm/cascade-loop-halo"         # 
 artifacts: []       # paths with logs, traces or profiles
 agents: 
   - {name: "Claude Code", model: "claude-opus-5-5"}          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
+notes: "Halo counts only submissions in its tool-call format, and the model sends its arguments as a JSON string, so the measured value is 0.0. Grading the first solution written in each attempt with the same tests gives 13.8 percent (28 of 203); we added that measure after the run. eval.sh now reads such arguments for both models; no full run has used it yet."           # free form: anything else the judges should know
 limitations: >-
   No control was trained with the same SFT and no loop, so a difference from the base model cannot be credited to the
   loop alone. The looped model does 59 layer passes per token instead of 36, so it is slower per token. Training ran
