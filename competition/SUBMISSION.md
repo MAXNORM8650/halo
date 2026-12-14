@@ -22,7 +22,7 @@ reasoning effort (`submodules/order_loop.py`); it is not part of the result.
 
 ## Result
 
-@@RESULTS@@
+Our evaluation was still running when this version was published, so there are no scores yet. The base model is being run with the same settings.
 
 ## How to reproduce
 
