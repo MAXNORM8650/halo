@@ -22,7 +22,12 @@ reasoning effort (`submodules/order_loop.py`); it is not part of the result.
 
 ## Result
 
-Our evaluation was still running when this version was published, so there are no scores yet. The base model is being run with the same settings.
+| Benchmark | Halo's score | First written solution |
+|---|---|---|
+| Codeforces, 203 problems | 0.0% | 13.8% (28 solved) |
+| LiveCodeBench v6, 112 problems from 2025 | 0.0% | 20.5% (23 solved) |
+
+Halo's score counts only submissions in its tool-call format, which this model does not follow. The second column grades the first solution in each attempt with Halo's tests; we added it after the run. One run, 1 sample per problem. The base model's run is in progress.
 
 ## How to reproduce
 
